@@ -17,7 +17,7 @@ def fill(c, size=16, v=10):
     return im
 
 w(R + "/pack.mcmeta", {"pack": {"min_format": 97, "max_format": 200,
-  "description": "§6Baustelle & Kaffee §7- Tasse, Klemmbrett, Bauhelm"}})
+  "description": "§6Baustelle & Kaffee §7- Kaffee, Bauhelm, Fahrrad & mehr"}})
 
 # ---------- Texturen ----------
 T = A + "/textures/item/"
@@ -111,6 +111,80 @@ w(A + "/models/item/writable_book.json", {"textures": {"w": "item/klemmbrett_hol
                   thirdperson_righthand={"rotation": [0, 90, 0], "translation": [0, 2, 1], "scale": [0.5] * 3},
                   thirdperson_lefthand={"rotation": [0, 90, 0], "translation": [0, 2, 1], "scale": [0.5] * 3},
                   fixed={"rotation": [0, 180, 0], "scale": [1.0] * 3})})
+
+
+# ---------- Fahrrad (Schwein) ----------
+def bike():
+    im = Image.new("RGBA", (64, 64))
+    RED, DRK, GRY, BLK = (200, 30, 30, 255), (120, 15, 15, 255), (170, 170, 175, 255), (25, 25, 25, 255)
+    # Koerper-Seiten 8x16 bei (28,16) und (46,16): Rahmen
+    for ox in (28, 46):
+        for y in range(16, 32):
+            im.putpixel((ox + 3, y), RED); im.putpixel((ox + 4, y), DRK)   # Oberrohr
+        for i in range(8):
+            im.putpixel((ox + i, 16 + i), RED); im.putpixel((ox + i, 31 - i), RED)  # Streben
+        for x in range(ox, ox + 8):
+            im.putpixel((x, 16), GRY); im.putpixel((x, 31), GRY)            # Gabel/Sattelrohr
+    # Unterseite/Oberseite: Sattel
+    for x in range(38, 44):
+        for y in range(18, 22): im.putpixel((x, y), BLK)
+    # Beine 4x6: Raeder auf den Seiten (0,20) und (8,20)
+    for ox in (0, 8):
+        for x in range(ox, ox + 4):
+            for y in range(20, 26):
+                edge = x in (ox, ox + 3) or y in (20, 25)
+                im.putpixel((x, y), BLK if edge else (GRY if (x - ox, y - 20) in [(1, 2), (2, 3)] else (0, 0, 0, 0)))
+    for ox in (4, 12):  # Reifen vorne/hinten
+        for y in range(20, 26): im.putpixel((ox + 1, y), BLK); im.putpixel((ox + 2, y), BLK)
+    # Kopf vorne (8,8)-(16,16): Lenker
+    for x in range(8, 16): im.putpixel((x, 8), GRY)
+    for x in (8, 9, 14, 15): im.putpixel((x, 8), BLK)
+    for y in range(8, 16): im.putpixel((11, y), GRY); im.putpixel((12, y), GRY)
+    return im
+for v in ("temperate", "warm", "cold"):
+    img(A + "/textures/entity/pig/pig_" + v + ".png", bike())
+
+# ---------- Vape, Zigarette, Getraenke ----------
+def draw(rows, pal):
+    im = Image.new("RGBA", (16, 16))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".": im.putpixel((x, y), noise(pal[ch], 5))
+    return im
+vape = ["................", "......kk........", "......kk........", ".....bbbb.......", ".....bBBb.......",
+        ".....bBBb.......", ".....bwwb.......", ".....bwwb.......", ".....bBBb.......", ".....bBBb.......",
+        ".....bBBb.......", ".....bBBb.......", ".....bbbb.......", ".....bbbb.......", "......gg........", "................"]
+img(T + "beetroot.png", draw(vape, {"k": (30, 30, 30), "b": (40, 60, 160), "B": (90, 120, 230), "w": (235, 235, 255), "g": (120, 200, 255)}))
+cig = ["................", "..............s.", ".............s..", "............rs..", "...........ro...",
+       "..........ww....", ".........ww.....", "........ww......", ".......ww.......", "......ww........",
+       ".....ww.........", "....oo..........", "...oo...........", "..oo............", "................", "................"]
+img(T + "carrot.png", draw(cig, {"w": (240, 240, 235), "o": (210, 130, 50), "r": (230, 70, 20), "s": (170, 170, 170)}))
+def bottle(glass, cap, label, lab2):
+    r = ["......cc........", "......gg........", "......gg........", "......gg........", ".....gggg.......",
+         "....gggggg......", "....gHgggg......", "....gLLLLg......", "....gLMMLg......", "....gLLLLg......",
+         "....gHgggg......", "....gggggg......", "....gggggg......", "....gggggg......", ".....gggg.......", "................"]
+    return draw(r, {"c": cap, "g": glass, "H": tuple(min(255, c + 60) for c in glass), "L": label, "M": lab2})
+img(T + "bier_corona.png", bottle((235, 200, 90), (200, 200, 210), (240, 240, 230), (30, 60, 150)))
+img(T + "bier_becks.png", bottle((40, 130, 60), (220, 220, 230), (200, 225, 240), (180, 30, 30)))
+wein = ["................", "................", "....gggggggg....", "....g......g....", "....gAAAAAAgH...",
+        "....gAAAAAAg.H..", "....gAAAAAAg.H..", "....gAAAAAAgH...", "....gAAAAAAg....", "....gAAAAAAg....",
+        "....gaaaaaag....", "....gggggggg....", "................", "................", "................", "................"]
+img(T + "apfelwein.png", draw(wein, {"g": (200, 220, 230), "A": (230, 180, 60), "a": (200, 140, 40), "H": (200, 220, 230)}))
+for n in ("bier_corona", "bier_becks", "apfelwein"):
+    w(A + "/models/item/" + n + ".json", {"parent": "minecraft:item/generated", "textures": {"layer0": "minecraft:item/" + n}})
+def case(pots, m): return {"when": [{"potion": "minecraft:" + p} for p in pots], "model": {"type": "minecraft:model", "model": "minecraft:item/" + m}}
+w(A + "/items/potion.json", {"model": {"type": "minecraft:select", "property": "minecraft:component",
+  "component": "minecraft:potion_contents", "cases": [
+    case(["strength", "long_strength", "strong_strength"], "bier_corona"),
+    case(["slow_falling", "long_slow_falling"], "bier_becks"),
+    case(["fire_resistance", "long_fire_resistance"], "apfelwein")],
+  "fallback": {"type": "minecraft:model", "model": "minecraft:item/potion",
+    "tints": [{"type": "minecraft:potion", "default": -13083194}]}}})
+names = {"item.minecraft.beetroot": "20k Blueberry", "item.minecraft.carrot": "Malboro Rot",
+  "item.minecraft.potion.effect.strength": "Corona Extra", "item.minecraft.potion.effect.slow_falling": "Becks Ice",
+  "item.minecraft.potion.effect.fire_resistance": "Apfelwein"}
+for l in ("de_de", "en_us", "en_gb", "de_at", "de_ch"):
+    w(A + "/lang/" + l + ".json", names)
 
 z = zipfile.ZipFile("Baustelle_und_Kaffee.zip", "w", zipfile.ZIP_DEFLATED)
 for root, _, files in os.walk(R):
